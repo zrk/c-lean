@@ -1,7 +1,7 @@
 {
   "name": "c-lean",
-  "version": "0.1.3",
-  "description": "Cheap delegation for Claude Code: a one-shot model call with no agent harness, and two lean subagents that start without CLAUDE.md and with a narrow tool set.",
+  "version": "0.1.4",
+  "description": "Cheap delegation for Claude Code: a one-shot model call with no agent harness, and three lean subagents that start without CLAUDE.md and with a narrow tool set.",
   "author": {
     "name": "zrk"
   },

@@ -8,7 +8,7 @@
     {
       "name": "c-lean",
       "source": "./",
-      "description": "A one-shot model call with no agent harness, and two lean subagents that start without CLAUDE.md."
+      "description": "A one-shot model call with no agent harness, and three lean subagents that start without CLAUDE.md, one of them for long check runs."
     }
   ]
 }

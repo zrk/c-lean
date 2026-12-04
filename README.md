@@ -3,7 +3,7 @@
 Cheap delegation for Claude Code. The plugin gives Claude two light ways to hand work to a model, and a skill that tells it which one to pick:
 
 - `c-lean`, a command that makes one model call with no agent harness. It starts at about 0.6K tokens of context.
-- `sub-scout` and `sub-coder`, two subagents that start without CLAUDE.md and with a narrow tool set. They start at about 3.8K and 4.4K tokens, a little more inside the desktop app.
+- `sub-scout`, `sub-coder` and `sub-runner`, three subagents that start without CLAUDE.md and with a narrow tool set. `sub-scout` and `sub-coder` start at about 3.8K and 4.4K tokens, a little more inside the desktop app; `sub-runner` is not measured yet.
 
 A general-purpose subagent starts at tens of thousands of tokens: the full Claude Code system prompt, the definition of every tool the session has, and your CLAUDE.md files. For a quick lookup or a small judgement most of that is never used, and every call pays for it again.
 
@@ -14,6 +14,7 @@ A general-purpose subagent starts at tens of thousands of tokens: the full Claud
 | `bin/c-lean` | One model call through `claude -p` with no harness. While the plugin is enabled, Claude Code puts `bin/` on the PATH of the Bash tool, so Claude runs it by name. |
 | `agents/sub-scout.md` | Read-only subagent: Read, Grep, Glob. |
 | `agents/sub-coder.md` | Subagent for one bounded edit: Read, Edit, Write, Bash. |
+| `agents/sub-runner.md` | Like `sub-coder`, for a check run from about 150 s up to about 50 minutes (run, fix, rerun); its prompt cache lives 1 hour via `experimental.cacheTtl: 1h`. |
 | `skills/lean-delegation/SKILL.md` | When to use which option, and how to brief it. |
 | `tests/` | Tests against a fake `claude` binary. No model is called. |
 
@@ -88,13 +89,14 @@ c-lean --check
 | 124 | timeout, before `claude -p` printed its result |
 | 128+N | stopped by signal N (130, 143, 129), also after the call until the end of the run is printed, or 137 when `claude -p` died of SIGKILL |
 
-## sub-scout and sub-coder
+## sub-scout, sub-coder and sub-runner
 
-- Both start without CLAUDE.md (`omitClaudeMd: true`), with their own short prompt in place of the Claude Code system prompt, and with a narrow tool list. Give them a self-contained brief: the paths, the question or the change, and the check to run.
-- The caller names `model` and `effort` in each Agent call to `c-lean:sub-scout` or `c-lean:sub-coder`, as with `-m` and `-e` of `c-lean`.
-- Both agent files name the model `pass-model-and-effort-in-the-call`, on purpose. No such model exists, so an Agent call without `model` fails with a model-not-found error instead of running on another model (checked on Claude Code 2.1.319).
+- `c-lean:sub-runner` is a third subagent, built like `sub-coder`, for a check run from about 150 s up to about 50 minutes (run, fix, rerun). Its prompt cache lives 1 hour via `experimental.cacheTtl: 1h`, so it waits on the run itself.
+- All three start without CLAUDE.md (`omitClaudeMd: true`), with their own short prompt in place of the Claude Code system prompt, and with a narrow tool list. Give them a self-contained brief: the paths, the question or the change, and the check to run.
+- The caller names `model` and `effort` in each Agent call to `c-lean:sub-scout`, `c-lean:sub-coder` or `c-lean:sub-runner`, as with `-m` and `-e` of `c-lean`.
+- All three agent files name the model `pass-model-and-effort-in-the-call`, on purpose. No such model exists, so an Agent call without `model` fails with a model-not-found error instead of running on another model (checked on Claude Code 2.1.319).
 - The files cannot enforce effort: Claude Code ignores an `effort` value it does not know. So they name no effort, and a call without `effort` runs at the session's effort.
-- Claude Code picks a subagent's model in this order: the `model` passed in that Agent call, the `model` in the agent file, the `CLAUDE_CODE_SUBAGENT_MODEL` environment variable, the session's model. In these two agent files the second step is the placeholder, which fails. A per-call `effort` works the same way. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` pins every subagent to one model.
+- Claude Code picks a subagent's model in this order: the `model` passed in that Agent call, the `model` in the agent file, the `CLAUDE_CODE_SUBAGENT_MODEL` environment variable, the session's model. In these three agent files the second step is the placeholder, which fails. A per-call `effort` works the same way. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` pins every subagent to one model.
 
 ## Measurements
 

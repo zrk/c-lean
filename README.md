@@ -3,7 +3,7 @@
 Cheap delegation for Claude Code. The plugin gives Claude two light ways to hand work to a model, and a skill that tells it which one to pick:
 
 - `c-lean`, a command that makes one model call with no agent harness. It starts at about 0.6K tokens of context.
-- `sub-scout`, `sub-coder` and `sub-runner`, three subagents that start without CLAUDE.md and with a narrow tool set. `sub-scout` and `sub-coder` start at about 3.8K and 4.4K tokens, a little more inside the desktop app; `sub-runner` is not measured yet.
+- `sub-scout`, `sub-coder` and `sub-runner`, three subagents that start without CLAUDE.md and with a narrow tool set. They start at about 3.7K, 5.3K and 5.4K tokens, a little more inside the desktop app.
 
 A general-purpose subagent starts at tens of thousands of tokens: the full Claude Code system prompt, the definition of every tool the session has, and your CLAUDE.md files. For a quick lookup or a small judgement most of that is never used, and every call pays for it again.
 
@@ -110,10 +110,12 @@ Start-up context is `input + cache_creation + cache_read` of the first model req
 | custom subagent, Read and Grep, `omitClaudeMd: true` | 3 327 |
 | custom subagent, Read, Grep and Bash, `omitClaudeMd: true` | 3 383 |
 | the same subagent without `omitClaudeMd` | 3 383 plus the size of your CLAUDE.md files (11 098 in the author's setup) |
-| `c-lean:sub-scout`, loaded from this plugin | 3 791 |
-| `c-lean:sub-coder`, loaded from this plugin | 4 354 |
+| `c-lean:sub-scout`, loaded from this plugin (plugin 0.1.5, CLI 2.1.341, 2026-12-10) | 3 724 |
+| `c-lean:sub-coder`, loaded from this plugin (plugin 0.1.5, CLI 2.1.341, 2026-12-10) | 5 310 |
+| `c-lean:sub-runner`, loaded from this plugin (plugin 0.1.5, CLI 2.1.341, 2026-12-10) | 5 385 |
 | general-purpose subagent | 75K to 98K in the author's setup, with 9 MCP servers and a large CLAUDE.md |
 
+- The three `c-lean:` rows were measured with plugin 0.1.5 on CLI 2.1.341, from a parent with no settings files (`--setting-sources ""`); the other rows were measured on 2.1.311 unless the row names another version, so across rows they are not directly comparable.
 - A parent session with 9 MCP servers and 83 tools gave the same subagent numbers, within one token, as a parent with no settings files and no MCP servers. The one exception was the Bash tool, whose description was 212 tokens longer under the parent without settings files. A narrowed subagent does not inherit the parent's MCP tools or skills.
 - Inside a git repository, every subagent except Explore and Plan also receives a git status snapshot: 165 more tokens in a clean repository, up to 1 347 more when the status reaches its length cap.
 - Inside a Claude desktop app session a subagent starts higher: the app adds a tool of its own and messages with parts of the session's environment. In the author's runs that added about 0.5K to 0.7K tokens.

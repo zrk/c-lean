@@ -10,9 +10,9 @@ Every delegated call pays for its start-up context before it reads your task: sy
 | Option | Start-up context | What it can do | Use it for |
 |---|---|---|---|
 | `c-lean` command, run with Bash | about 0.6K tokens | answer only: no tools, no files | judging, classifying, rewriting or extracting from text that you put into the prompt |
-| `c-lean:sub-scout` subagent | about 3.8K | Read, Grep, Glob | one bounded lookup: where X lives, what a function does, facts with path:line |
-| `c-lean:sub-coder` subagent | about 4.4K | Read, Edit, Write, Bash | one bounded edit together with the check that proves it |
-| `c-lean:sub-runner` subagent | not measured | Read, Edit, Write, Bash | the same as sub-coder, when the check run may take longer than about 150 s, up to about 50 minutes: it waits on the run itself and may loop run, fix, rerun. Longer than that, run the command yourself |
+| `c-lean:sub-scout` subagent | about 3.7K | Read, Grep, Glob | one bounded lookup: where X lives, what a function does, facts with path:line |
+| `c-lean:sub-coder` subagent | about 5.3K | Read, Edit, Write, Bash | one bounded edit together with the check that proves it |
+| `c-lean:sub-runner` subagent | about 5.4K | Read, Edit, Write, Bash | the same as sub-coder, when the check run may take longer than about 150 s, up to about 50 minutes: it waits on the run itself and may loop run, fix, rerun. Longer than that, run the command yourself |
 | a general-purpose subagent | tens of thousands | everything the session has | open-ended work that needs MCP servers, skills or the project's instructions |
 
 Inside a git repository every subagent except Explore and Plan also receives a git status snapshot, from about 0.2K tokens in a clean repository up to about 1.3K.

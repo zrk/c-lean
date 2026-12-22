@@ -6034,6 +6034,12 @@ class AgentFiles(unittest.TestCase):
             with open(path, encoding="utf-8") as f:
                 self.assertIn("`no code limits`", f.read(), "%s must name the words that turn "
                               "the code limits off" % os.path.basename(path))
+        for path in files[1:]:
+            with open(path, encoding="utf-8") as f:
+                self.assertIn("If the brief says `no code limits`, skip this rule: keep to no limit "
+                              "and measure none of this; a check the brief names still runs",
+                              f.read(), "%s must turn off the limits and the measuring, not the "
+                              "checks of the brief" % os.path.basename(path))
 
     def test_a_directory_without_agent_files_is_a_problem(self):
         with tempfile.TemporaryDirectory(prefix="c-lean-agents-") as d:

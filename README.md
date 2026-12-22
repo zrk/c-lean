@@ -7,6 +7,8 @@ Cheap delegation for Claude Code. The plugin gives Claude two light ways to hand
 
 A general-purpose subagent starts at tens of thousands of tokens: the full Claude Code system prompt, the definition of every tool the session has, and your CLAUDE.md files. For a quick lookup or a small judgement most of that is never used, and every call pays for it again.
 
+`sub-coder` and `sub-runner` hold the code they write to limits: a function has at most 20 lines, cyclomatic complexity 8, cognitive complexity 15 and CRAP 30. For Python they measure with `uvx radon` and `uvx complexipy`, which downloads those packages from PyPI when they are not cached. Name other limits in the brief to change them, or write `no code limits` in it to turn the limits and the measuring off.
+
 ## What's inside
 
 | Path | What it is |

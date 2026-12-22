@@ -5983,6 +5983,14 @@ class AgentFiles(unittest.TestCase):
                          "a model that does not exist, so a call without model fails; and no "
                          "effort, which the file cannot enforce" % AGENT_MODEL)
 
+    def test_a_brief_can_turn_the_code_limits_off_with_the_words_of_the_readme(self):
+        files = [os.path.join(os.path.dirname(TESTS), "README.md")]
+        files += [os.path.join(AGENTS, name) for name in ("sub-coder.md", "sub-runner.md")]
+        for path in files:
+            with open(path, encoding="utf-8") as f:
+                self.assertIn("`no code limits`", f.read(), "%s must name the words that turn "
+                              "the code limits off" % os.path.basename(path))
+
     def test_a_directory_without_agent_files_is_a_problem(self):
         with tempfile.TemporaryDirectory(prefix="c-lean-agents-") as d:
             missing = os.path.join(d, "missing")

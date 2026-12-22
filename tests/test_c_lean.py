@@ -2308,6 +2308,8 @@ if _dir:
                        "A whitespace character can be\n    lost at a seam",
                        "the indent of its first line is kept",
                        "at most 3 times", "With --schema nothing is joined",
+                       "With no structured output\n    the call exits 1 and stdout gets the plain "
+                       "`result`, not JSON",
                        # the kinds of continuation
                        "after a message that hit the output cap",
                        "after a response that was cut off mid-stream",

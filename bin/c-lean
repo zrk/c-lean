@@ -338,7 +338,8 @@ Known limitations
   * With --schema nothing is joined: the structured output of the result
     document is printed as it is. CONTINUED xN in the trailer is then the
     only sign that the CLI went on with the answer, and a good call saves no
-    file, whatever text blocks came with it.
+    file, whatever text blocks came with it. With no structured output
+    the call exits 1 and stdout gets the plain `result`, not JSON.
   * The start window. Until the signal handlers are installed (the interpreter
     starting, the imports, parsing the flags) no call has been made. A SIGTERM
     or SIGHUP in this window (unless inherited as ignored) ends the

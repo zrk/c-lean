@@ -91,6 +91,7 @@ Flags
   --tag TAG             tag the usage-log line
   --backend NAME        model backend; only claude
   --check               run one fixed live Haiku probe, then exit
+  --version             print the version of the plugin
   -h, --help            show this help
 
   There is no default model: model and effort are chosen per task, on purpose.
@@ -417,6 +418,8 @@ Exit codes
 HELP = (HELP.replace("@TOOL@", B.TOOL_NAME).replace("@ENV@", B.ENV_PREFIX)
         .replace("@PIECES@", B.PIECES_KEY))
 
+PLUGIN_JSON = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))),
+                           ".claude-plugin", "plugin.json")
 CHECK_MAX_INPUT = 1500
 STOP_LINES_WAIT = 1.0  # seconds the lines of a stopped print may wait for stderr
 # Seconds a write to stderr may block with the stops held (see put_exact) before
@@ -464,8 +467,28 @@ def build_parser():
     p.add_argument("--tag", default="", help="tag written to the usage log")
     p.add_argument("--backend", default="claude", help="model backend (only 'claude' for now)")
     p.add_argument("--check", action="store_true", help="one live Haiku probe, then exit")
-    p.add_argument("-h", "--help", action="store_true")
+    add_pages(p)
     return p
+
+
+def add_pages(p) -> None:
+    """The flags that print something about c-lean itself and make no call."""
+    p.add_argument("-h", "--help", dest="page", action="store_const", const=show_help)
+    p.add_argument("--version", dest="page", action="store_const", const=show_version)
+
+
+def show_help() -> int:
+    return B.EXIT_OK if write_end(out=HELP) else B.EXIT_STREAM
+
+
+def show_version() -> int:
+    try:
+        with open(PLUGIN_JSON, encoding="utf-8") as f:
+            version = json.load(f)["version"]
+    except (OSError, ValueError, KeyError) as e:  # bin/ copied without its plugin
+        B.print_err(f"{B.TOOL_NAME}: cannot tell the version: %s" % e)
+        return B.EXIT_FAIL
+    return B.EXIT_OK if write_end(out=f"{B.TOOL_NAME} {version}\n") else B.EXIT_STREAM
 
 
 def parse_command_line(parser, argv):
@@ -1139,8 +1162,8 @@ def write_bounded(data) -> None:
 def main(argv=None) -> int:
     parser = build_parser()
     args = parse_command_line(parser, sys.argv[1:] if argv is None else argv)
-    if args.help:
-        return B.EXIT_OK if write_end(out=HELP) else B.EXIT_STREAM
+    if args.page:
+        return args.page()
     if args.effort is not None and not args.check:  # --check ignores -e (see do_check)
         effort = args.effort.lower()
         if effort not in B.EFFORTS:

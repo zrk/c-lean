@@ -589,6 +589,25 @@ class Case(unittest.TestCase):
         self.assertEqual(p.returncode, 0, "c-lean must make its call under python -OO: " + p.stderr)
         self.assertIn("ECHO:x", p.stdout)
 
+    def test_version_is_the_one_of_the_plugin_the_command_came_with(self):
+        tree = self.mktemp("c-lean-plugin-")
+        shutil.copytree(BIN, os.path.join(tree, "bin"))
+        link = self.path("c-lean-link")
+        os.symlink(os.path.join(tree, "bin", B.TOOL_NAME), link)
+        p = run([link, "--version"], state=self.state, extra_env=self.env)
+        self.assertEqual((p.returncode, p.stdout), (1, ""), "no plugin.json, no version")
+        self.assertIn("c-lean: cannot tell the version", p.stderr)
+        self.assertNotIn("Traceback", p.stderr)
+        os.mkdir(os.path.join(tree, ".claude-plugin"))
+        with open(os.path.join(tree, ".claude-plugin", "plugin.json"), "w") as f:
+            json.dump({"name": "c-lean", "version": "9.8.7"}, f)
+        p = run([link, "--version"], state=self.state, extra_env=self.env)
+        self.assertEqual((p.returncode, p.stdout, p.stderr), (0, "c-lean 9.8.7\n", ""),
+                         "--version must print the version of plugin.json")
+        self.assertEqual(self.calls(), 0, "--version must make no call")
+        self.assertIn("  --version ", run([CLI, "-h"], state=self.state,
+                                          extra_env=self.env).stdout)
+
     def test_trailer_prints_think_inside_out(self):
         """`think` is part of `out`; printed side by side the two invited a sum
         that overstated the spend."""

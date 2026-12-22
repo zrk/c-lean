@@ -369,7 +369,8 @@ Known limitations
     stdin, or one of the call) go to stderr as they come: a reader that
     does not read can hold them, and a stop then waits for it. So it
     holds the end of the run after a stop before or during the call, until
-    a second stop ends it.
+    a second stop ends it. A second stop does not end the wait of a line
+    written before the call ends: only SIGKILL or a reader does.
   * Exit 120. When stdout or stderr can no longer be written (a closed
     terminal, or a pipe whose reader has exited), the next write there fails.
     @TOOL@ then prints nothing more and exits 120, without a traceback,

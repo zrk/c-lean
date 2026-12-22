@@ -4765,7 +4765,8 @@ else:
                        "stdin, or one of the call) go to stderr as they come: a reader that "
                        "does not read can hold them, and a stop then waits for it",
                        "So it holds the end of the run after a stop before or during the "
-                       "call, until a second stop ends it",
+                       "call, until a second stop ends it. A second stop does not end the wait "
+                       "of a line written before the call ends: only SIGKILL or a reader does",
                        "Exit 120, and 128+N for a stop after the call until the end of the run "
                        "is printed, are the exceptions",
                        "and after it until the end of the run is printed",
@@ -4778,6 +4779,8 @@ else:
                        "the text blocks of the call (if any) are saved",
                        "Lines written before the call ends (a WARN about `C_LEAN_PASS_ENV` or "
                        "stdin, or one of the call) go to stderr as they come",
+                       "A second stop does not end the wait of a line written before the call "
+                       "ends: only SIGKILL or a reader does",
                        "also after the call until the end of the run is printed",
                        "a stop after the `result`), whole unless a stop comes after the call, "
                        "before it is all printed"):

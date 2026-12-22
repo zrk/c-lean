@@ -4419,9 +4419,9 @@ sys.exit(mod.main(sys.argv[2:]))
     # Loads `c-lean` as a module and runs its main() for real, with one of two
     # moments made exact. HELD_KILL=1: right after the first write to stderr
     # while the end of the run is printed, a SIGTERM to the tool, before the
-    # write is counted. HELD_FILL=1: right after select() finds room on
-    # stderr, another writer (a file description of its own, as a sibling
-    # job sharing the pipe has) takes all of it. HELD_THREAD=1 starts one
+    # write is counted. HELD_FILL=PATH: right after select() finds room on
+    # stderr, the FIFO at PATH, another writer (a file description of its own,
+    # as a sibling job sharing the pipe has) takes all of it. HELD_THREAD=1 starts one
     # more thread first, one that does not hold the stops back.
     HELD_PROBE = r'''
 import importlib.machinery, importlib.util, os, select, signal, sys, threading, time
@@ -4448,7 +4448,7 @@ if os.environ.get("HELD_FILL"):
         out = real_select(r, w, x, *t)
         if mod.B._PRINTING and 2 in out[1] and not done:
             done.append(1)
-            other = os.open("/proc/self/fd/2", os.O_WRONLY | os.O_NONBLOCK)
+            other = os.open(os.environ["HELD_FILL"], os.O_WRONLY | os.O_NONBLOCK)
             try:
                 while True:
                     os.write(other, b"o" * 4096)
@@ -4481,8 +4481,15 @@ sys.exit(mod.main(sys.argv[2:]))
                                      "the trailer must be printed once: %r" % lines)
                     self.assertEqual(len([l for l in lines if l.startswith("c-lean: stopped")]), 1)
 
-    @unittest.skipUnless(os.path.isdir("/proc/self/fd"), "another file description of stderr "
-                         "is opened through /proc")
+    def named_pipe(self, name):
+        """(path, read end, write end) of a new FIFO. Opened again by its path
+        it gives another file description on every system; through /proc or
+        /dev/fd that is so on Linux alone."""
+        path = self.path(name)
+        os.mkfifo(path)
+        read_end = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+        return path, read_end, os.open(path, os.O_WRONLY)
+
     def test_a_write_to_stderr_that_blocks_while_the_stops_are_held_ends_on_one_stop(self):
         """select() found room on stderr, another writer took it, and the write
         then blocked with the stops held: one SIGTERM, then a second, did
@@ -4491,9 +4498,9 @@ sys.exit(mod.main(sys.argv[2:]))
         for name, mode in UNBUFFERED_MODES:
             with self.subTest(stderr=name):
                 log = self.path("usage-%s.jsonl" % name)
+                fifo, read_end, write_end = self.named_pipe("stderr-%s" % name)
                 env = self.script_env([ev_text("1", "the answer"), ev_result("the answer")],
-                                      extra_env=dict(mode, HELD_FILL="1", C_LEAN_USAGE_LOG=log))
-                read_end, write_end = os.pipe()
+                                      extra_env=dict(mode, HELD_FILL=fifo, C_LEAN_USAGE_LOG=log))
                 try:
                     proc = subprocess.Popen([sys.executable, probe, CLI, "-m", "haiku", "--system",
                                              "S", "hello"], env=env, stdout=subprocess.DEVNULL,

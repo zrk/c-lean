@@ -2095,7 +2095,8 @@ if _dir:
         """A fragment of code may begin with an indent: it was cut from the
         first line alone, with exit 0 and no copy kept."""
         code = "    def method(self):\n        return 1"
-        for blocks in ([code + "\n"], ["\n \n" + code + "\n"], [code[:12], code[12:] + "\n"]):
+        for blocks in ([code + "\n"], ["\n \n" + code + "\n"], [code[:12], code[12:] + "\n"],
+                       code.splitlines(True)):
             with self.subTest(blocks=blocks):
                 p = self.script([ev_text("1", b) for b in blocks] + [ev_result(blocks[-1])])
                 self.assertEqual((p.returncode, p.stdout), (0, code + "\n"),

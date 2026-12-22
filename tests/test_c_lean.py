@@ -2338,7 +2338,7 @@ if _dir:
                        "the indent of its first line is kept",
                        "at most 3 times", "With --schema nothing is joined",
                        "With no structured output\n    the call exits 1 and stdout gets the plain "
-                       "`result`, not JSON",
+                       "`result`, not JSON (with\n    --json, the document)",
                        # the kinds of continuation
                        "after a message that hit the output cap",
                        "after a response that was cut off mid-stream",
@@ -4811,8 +4811,9 @@ else:
                        "stdin, or one of the call) go to stderr as they come: a reader that "
                        "does not read can hold them, and a stop then waits for it",
                        "So it holds the end of the run after a stop before or during the "
-                       "call, until a second stop ends it. A second stop does not end the wait "
-                       "of a line written before the call ends: only SIGKILL or a reader does",
+                       "call, until a second stop ends it. That ends only the wait at the end "
+                       "of the run, not the wait of a line written before the call ends: only "
+                       "SIGKILL or a reader ends that one",
                        "Exit 120, and 128+N for a stop after the call until the end of the run "
                        "is printed, are the exceptions",
                        "and after it until the end of the run is printed",
@@ -4825,8 +4826,9 @@ else:
                        "the text blocks of the call (if any) are saved",
                        "Lines written before the call ends (a WARN about `C_LEAN_PASS_ENV` or "
                        "stdin, or one of the call) go to stderr as they come",
-                       "A second stop does not end the wait of a line written before the call "
-                       "ends: only SIGKILL or a reader does",
+                       "until a second stop ends it. That ends only the wait at the end of the "
+                       "run, not the wait of a line written before the call ends: only SIGKILL "
+                       "or a reader ends that one",
                        "also after the call until the end of the run is printed",
                        "a stop after the `result`), whole unless a stop comes after the call, "
                        "before it is all printed"):

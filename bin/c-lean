@@ -340,7 +340,8 @@ Known limitations
     document is printed as it is. CONTINUED xN in the trailer is then the
     only sign that the CLI went on with the answer, and a good call saves no
     file, whatever text blocks came with it. With no structured output
-    the call exits 1 and stdout gets the plain `result`, not JSON.
+    the call exits 1 and stdout gets the plain `result`, not JSON (with
+    --json, the document).
   * The start window. Until the signal handlers are installed (the interpreter
     starting, the imports, parsing the flags) no call has been made. A SIGTERM
     or SIGHUP in this window (unless inherited as ignored) ends the
@@ -371,8 +372,9 @@ Known limitations
     stdin, or one of the call) go to stderr as they come: a reader that
     does not read can hold them, and a stop then waits for it. So it
     holds the end of the run after a stop before or during the call, until
-    a second stop ends it. A second stop does not end the wait of a line
-    written before the call ends: only SIGKILL or a reader does.
+    a second stop ends it. That ends only the wait at the end of the run,
+    not the wait of a line written before the call ends: only SIGKILL or a
+    reader ends that one.
   * Exit 120. When stdout or stderr can no longer be written (a closed
     terminal, or a pipe whose reader has exited), the next write there fails.
     @TOOL@ then prints nothing more and exits 120, without a traceback,

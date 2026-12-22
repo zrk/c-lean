@@ -7,7 +7,7 @@ The version is the one in `.claude-plugin/plugin.json`; `c-lean --version` print
 - `c-lean` prints the answer when the path of the usage log cannot be told (an unknown `~user`, a relative path in a directory that is gone). It ended in a traceback.
 - The indent of the first line of an answer is kept. Blank lines before the answer and whitespace after it are still cut off.
 - `c-lean --version` prints the version of the plugin.
-- `-h` says that a second stop does not free a line that stderr will not take, and that stdout gets plain text when `--schema` was not filled in.
+- `-h` says that a second stop does not free a line that stderr will not take, and that stdout gets plain text (with `--json`, the document) when `--schema` was not filled in.
 - `sub-coder` and `sub-runner` drop their code limits when the brief says `no code limits`. The README names the limits and the packages that `uvx` downloads to measure them.
 - The README says that the CLAUDE.md of a subfolder can still reach a subagent after it reads a file there.
 - `tests/redphase.py` leaves out the cases that can only fail on Linux when it runs elsewhere, and says why for each.

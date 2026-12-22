@@ -4431,8 +4431,10 @@ sys.exit(mod.main(sys.argv[2:]))
     # while the end of the run is printed, a SIGTERM to the tool, before the
     # write is counted. HELD_FILL=PATH: right after select() finds room on
     # stderr, the FIFO at PATH, another writer (a file description of its own,
-    # as a sibling job sharing the pipe has) takes all of it. HELD_THREAD=1 starts one
-    # more thread first, one that does not hold the stops back.
+    # as a sibling job sharing the pipe has) takes all of it; PATH.entered is
+    # made when the write that then blocks begins, with the stops held.
+    # HELD_THREAD=1 starts one more thread first, one that does not hold the
+    # stops back.
     HELD_PROBE = r'''
 import importlib.machinery, importlib.util, os, select, signal, sys, threading, time
 loader = importlib.machinery.SourceFileLoader("c_lean_cli", sys.argv[1])
@@ -4465,7 +4467,14 @@ if os.environ.get("HELD_FILL"):
             except BlockingIOError:
                 pass
             os.close(other)
+            os.write = entered
         return out
+    real_write = os.write
+
+    def entered(fd, data):
+        os.write = real_write
+        open(os.environ["HELD_FILL"] + ".entered", "w").close()
+        return real_write(fd, data)
     select.select = fill
 sys.exit(mod.main(sys.argv[2:]))
 '''
@@ -4507,10 +4516,9 @@ sys.exit(mod.main(sys.argv[2:]))
         probe = self.write("held_probe.py", self.HELD_PROBE)
         for name, mode in UNBUFFERED_MODES:
             with self.subTest(stderr=name):
-                log = self.path("usage-%s.jsonl" % name)
                 fifo, read_end, write_end = self.named_pipe("stderr-%s" % name)
                 env = self.script_env([ev_text("1", "the answer"), ev_result("the answer")],
-                                      extra_env=dict(mode, HELD_FILL=fifo, C_LEAN_USAGE_LOG=log))
+                                      extra_env=dict(mode, HELD_FILL=fifo))
                 try:
                     proc = subprocess.Popen([sys.executable, probe, CLI, "-m", "haiku", "--system",
                                              "S", "hello"], env=env, stdout=subprocess.DEVNULL,
@@ -4518,9 +4526,9 @@ sys.exit(mod.main(sys.argv[2:]))
                     os.close(write_end)
                     write_end = None
                     try:
-                        self.wait_for(lambda: self.logged(log) or proc.poll() is not None,
-                                      secs=60, what="the end of the call")
-                        time.sleep(0.5)
+                        self.wait_for(lambda: os.path.exists(fifo + ".entered")
+                                      or proc.poll() is not None,
+                                      secs=60, what="the write that blocks")
                         self.assertIsNone(proc.poll(), "the trailer must wait for stderr")
                         os.kill(proc.pid, signal.SIGTERM)
                         try:

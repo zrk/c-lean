@@ -2069,6 +2069,19 @@ if _dir:
         self.assertEqual(B.splice(["\n\nabc", "def"]), ("abcdef", [3]),
                          "a seam is placed in the printed answer, after its leading whitespace "
                          "was cut off")
+        self.assertEqual(B.splice(["\n  ab", "cd \n"]), ("  abcd", [4]),
+                         "the indent of the first line is part of the answer, and of its seams")
+
+    def test_the_indent_of_the_first_line_is_printed(self):
+        """A fragment of code may begin with an indent: it was cut from the
+        first line alone, with exit 0 and no copy kept."""
+        code = "    def method(self):\n        return 1"
+        for blocks in ([code + "\n"], ["\n \n" + code + "\n"], [code[:12], code[12:] + "\n"]):
+            with self.subTest(blocks=blocks):
+                p = self.script([ev_text("1", b) for b in blocks] + [ev_result(blocks[-1])])
+                self.assertEqual((p.returncode, p.stdout), (0, code + "\n"),
+                                 "the first line must keep its indent: " + p.stderr[-300:])
+                self.assertEqual((self.warns(p), self.saved()), ([], []))
 
     def test_unknown_request_before_the_first_text_message_does_not_block_the_join(self):
         events = [ev_think("0"), self.user_event("odd request"), ev_text("1", "A"),
@@ -2293,6 +2306,7 @@ if _dir:
                        "--json prints\n    the document of any call that received one, whatever "
                        "the outcome",
                        "A whitespace character can be\n    lost at a seam",
+                       "the indent of its first line is kept",
                        "at most 3 times", "With --schema nothing is joined",
                        # the kinds of continuation
                        "after a message that hit the output cap",

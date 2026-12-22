@@ -220,6 +220,8 @@ Guarantees
     except exit 120 when stdout can no longer be written, as for any
     answer. A call that ended before any
     `result` has no document, and stdout stays empty.
+    Blank lines before the answer and whitespace after it are cut off;
+    the indent of its first line is kept.
     Blocks are joined only when they can be trusted to be one answer: the
     CLI took no message back, every message from the first text block to
     the last one continues the message before it in one of the four ways
@@ -829,7 +831,7 @@ def settle(args, r, schema, timeout, limit_source):
         if len(r.blocks) > 1:
             unprinted = ("%d text blocks came and were not joined: only the `result` of the "
                          "CLI's document was printed" % len(r.blocks))
-        elif r.blocks and r.blocks[0].strip() != r.text:
+        elif r.blocks and r.blocks[0].strip() != r.text.strip():
             unprinted = ("the only text block of the call is not the `result` of the CLI's "
                          "document, and the `result` is what was printed")
     empty = not answer.strip() and r.structured is None and not args.allow_empty

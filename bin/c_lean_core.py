@@ -1307,7 +1307,7 @@ def _pieces(stream, text):
         # A whitespace last block would agree with it below, and mean nothing.
         why = ("the `result` of the CLI's document is empty although text blocks came, so "
                "what the model wrote last was not text, or was asked for and not given")
-    if why is None and blocks[-1][1].strip() != text:
+    if why is None and blocks[-1][1].strip() != text.strip():
         why = ("the event stream does not agree with the result document: the last text "
                "block of the stream is not the `result`")
     if why is None:
@@ -1317,6 +1317,12 @@ def _pieces(stream, text):
                         "missing from it" % len(blocks))
 
 
+def trim_answer(text: str) -> str:
+    """`text` without the blank lines before it and the whitespace after it.
+    The indent of its first line stays: in code or YAML it has a meaning."""
+    return re.sub(r"\A(?:[^\S\n]*\n)+", "", text.rstrip())
+
+
 def splice(pieces):
     """(answer, seams) for Result.pieces: the pieces joined as they came, and
     the position of every seam in the answer.
@@ -1324,17 +1330,17 @@ def splice(pieces):
     Nothing is put in at a seam. After the output cap the model goes on from
     where it was cut, but a whitespace character can be lost there (a newline
     in 12 of 12 measured seams), and which one cannot be told from the text:
-    a seam in the middle of a word needs nothing. The outer whitespace is
-    stripped, as it is for the `result` of an ordinary call.
+    a seam in the middle of a word needs nothing. The ends are trimmed as
+    those of the `result` of an ordinary call are (trim_answer).
 
     A seam is a boundary between two pieces that lies inside the printed
     answer. A piece with no text adds no text and no seam of its own (its two
-    boundaries are one place), and a piece of whitespace alone at either end
-    of the answer leaves none."""
+    boundaries are one place), and a piece that was trimmed off whole leaves
+    none."""
     pieces = list(pieces or [])
     joined = "".join(pieces)
-    lead = len(joined) - len(joined.lstrip())
-    answer = joined.strip()
+    answer = trim_answer(joined)
+    lead = len(joined.rstrip()) - len(answer)
     seams, pos = [], 0
     for p in pieces[:-1]:
         pos += len(p)
@@ -1785,7 +1791,7 @@ def _call_claude(prompt, system, model, effort, schema, timeout):
     text = (doc.get("result") or "")
     if not isinstance(text, str):
         text = json.dumps(text, ensure_ascii=False)
-    text = text.strip()
+    text = trim_answer(text)
     structured = doc.get("structured_output")
     is_err = bool(doc.get("is_error"))
     # what every outcome below has in common

@@ -644,16 +644,25 @@ class Case(unittest.TestCase):
         self.assertFalse(rec["tokens_unknown"])
 
     def test_timeout_kills_the_whole_process_tree(self):
-        p = run([CLI, "-m", "haiku", "--timeout", "2", "x"], mode="hang",
-                state=self.state, extra_env=self.env)
-        self.assertEqual(p.returncode, 124, p.stderr)
-        parent, kid = open(os.path.join(self.state, "hang.pids")).read().split()
-        alive = []
-        for pid in (parent, kid):
-            if self.alive(pid):
-                alive.append(pid)
-                os.kill(int(pid), 9)
-        self.assertEqual(alive, [], "timeout left %s alive (child or grandchild)" % alive)
+        """The timeout starts once the grandchild runs: on a busy machine it
+        came first, and there was no tree to kill. A killed process may take
+        a moment to go, so its end is waited for too."""
+        path, communicate = os.path.join(self.state, "hang.pids"), B._communicate
+
+        def once_started(proc, timeout):
+            self.wait_for(lambda: os.path.exists(path) and len(open(path).read().split()) == 2,
+                          what="the fake to start its grandchild")
+            return communicate(proc, timeout)
+        try:
+            with mock.patch.dict(os.environ, child_env("hang", self.state, self.env)), \
+                    mock.patch.object(B, "_communicate", once_started):
+                r = B._call_claude("p", "S", "haiku", "low", None, 1)
+            self.assertEqual(r.exit, 124, r.err)
+            pids = open(path).read().split()
+            self.wait_for(lambda: not any(self.alive(pid) for pid in pids), secs=10,
+                          what="the timeout to leave no child or grandchild alive")
+        finally:
+            self.kill_recorded()
 
 
     def start_call(self, args, mode, sleep="20", new_session=False, nohup=False):

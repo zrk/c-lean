@@ -16,6 +16,9 @@ also be a tuple of (old, new) pairs when the pre-fix shape touched several
 lines at once; every pair is applied to the same copy. A file under tests/ or
 agents/ is named by its path, README.md by its name, any other by its name in bin/. A test of class
 Case is named by its method, a test of another class as Class.method.
+
+A case that cannot go red outside Linux is listed in LINUX_ONLY with the reason
+and is left out on any other system.
 """
 import argparse
 import json
@@ -3207,6 +3210,43 @@ M += [
 ]
 
 
+# Cases that cannot go red outside Linux, by label, and why: the broken line is
+# never reached there, or the system gives the right outcome without it.
+LINUX_ONLY = {
+    'fix D6 a process reaped while its stat is read is dead':
+        'the line runs only where /proc is; macOS asks `ps`',
+    'R1 Linux finds the tree in /proc, not with pgrep':
+        'the walk of /proc is for Linux; macOS walks `pgrep -P`',
+    'fix PR1 a listening socket counts as data':
+        'macOS counts 0 bytes waiting on a listening socket, so the byte count alone keeps it '
+        'silent; Linux refuses to count them, and a count that fails warns',
+    'fix PR1 -f /dev/stdin is reported as unread':
+        'macOS opens /dev/stdin as a dup of fd 0, so reading it moves the offset of stdin to '
+        'the end; Linux opens the file anew, and stdin still holds its data',
+    'fix D1 a reader that goes away mid-answer under PYTHONUNBUFFERED gives 120':
+        'macOS fails a write whose reader leaves midway with EPIPE; Linux returns a short '
+        'count, which is what the broken code drops',
+    'fix D2 a socket path is called a FIFO':
+        'the open of a socket path gives EOPNOTSUPP on macOS; the ENXIO that is mistaken for '
+        'a FIFO comes on Linux',
+}
+
+
+def named(case, only):
+    return not only or only in case[0] or only in case[4]
+
+
+def chosen(only):
+    """(number, case) of the cases to run: those --only names, without the ones
+    of LINUX_ONLY on another system. A line says why each of these is left out."""
+    left_out = {} if sys.platform.startswith("linux") else LINUX_ONLY
+    cases = [(n, case) for n, case in enumerate(M) if named(case, only)]
+    for _n, case in cases:
+        if case[0] in left_out:
+            print("LINUX ONLY, not run: %s (%s)" % (case[0], left_out[case[0]]), flush=True)
+    return [(n, case) for n, case in cases if case[0] not in left_out]
+
+
 def source_of(fname):
     """The repository file a case names."""
     if fname.startswith("tests/"):
@@ -3268,12 +3308,11 @@ def main():
     parser.add_argument("report", nargs="?")
     parser.add_argument("--only")
     args = parser.parse_args()
-    only = args.only
     # Audit every pattern BEFORE breaking anything. A mutation whose `old` text no
     # longer exists means the tool moved under this list, and that is a real
     # finding — but asserting it inside the loop stops at the first one and the
     # cases after it never run, so a second stale pattern hides behind the first.
-    seen, stale = {}, []
+    seen, stale = {}, ["%s (LINUX_ONLY)" % l for l in set(LINUX_ONLY) - {case[0] for case in M}]
     for label, fname, old, new, _t, _e in M:
         if fname not in seen:
             with open(source_of(fname)) as f:
@@ -3290,9 +3329,7 @@ def main():
     green_tree = make_copy(root, "pristine")
     out = []
     try:
-        for n, (label, fname, old, new, test, expect) in enumerate(M):
-            if only and only not in label and only not in test:
-                continue
+        for n, (label, fname, old, new, test, expect) in chosen(args.only):
             tree = make_copy(root, "case%02d" % n)
             path = copy_of(tree, fname)
             with open(path) as f:  # read BEFORE the truncating open

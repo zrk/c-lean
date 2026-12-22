@@ -572,7 +572,8 @@ def _fifo_reason(e: Exception, path) -> str:
     """The reason of a failed open or write; "a FIFO" only when it is one (a
     UNIX socket path gives ENXIO too)."""
     why = str(getattr(e, "strerror", None) or e)
-    fifo = _is_fifo(path)  # only a hint for the message
+    # only a hint for the message; no path when the path itself could not be told
+    fifo = path is not None and _is_fifo(path)
     if fifo and isinstance(e, OSError) and e.errno == errno.ENXIO:
         return "a FIFO with no reader (%s)" % why
     if fifo and isinstance(e, BlockingIOError):

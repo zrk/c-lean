@@ -846,6 +846,17 @@ class Case(unittest.TestCase):
         self.assertEqual(len(self.jsonl(self.path("rel-usage.jsonl"))), 1,
                          "a relative usage-log override must resolve against cwd")
 
+    def test_a_usage_log_path_that_cannot_be_told_keeps_the_answer(self):
+        """The WARN about the log asked what kind of file a path of None is: a
+        traceback came instead of the answer that was already paid for."""
+        p = run([CLI, "-m", "haiku", "--system", "S", "x"], mode="single", state=self.state,
+                extra_env=dict(self.env, C_LEAN_USAGE_LOG="~no-such-user/u.jsonl"))
+        self.assertEqual((p.returncode, p.stdout), (0, "ECHO:x\n"),
+                         "a log that cannot be written must not cost the answer: "
+                         + p.stderr[-300:])
+        self.assertEqual(len([w for w in self.warns(p) if "could not write usage log" in w]), 1,
+                         p.stderr)
+
     def test_truncation_reported_in_terminal_reason_is_caught(self):
         p = self.call("terminal")
         self.assertEqual(p.stdout, "", "a cut-off answer must not be written as a result")

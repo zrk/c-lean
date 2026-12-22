@@ -157,7 +157,7 @@ env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" \
 
 - `c-lean` is built for a Claude subscription login: it gives the CLI an allow-listed environment and configuration, so API keys and cloud-provider settings (Amazon Bedrock, Google Cloud, Microsoft Foundry) from your session are not forwarded. That is a guarantee about what the call is given, not about how the CLI authenticates or bills on your machine.
 - The Claude Code documentation says that `--bare` "will become the default for `-p` in a future release", and bare mode never reads a subscription login. When that happens, `c-lean` and the recipe above stop authenticating until an opt-out exists. API keys and cloud providers keep working in bare mode. The subagents run inside an authenticated session and are not affected.
-- The subagents do not see your CLAUDE.md, so project rules reach them only through the brief.
+- The subagents do not see your CLAUDE.md at start, so give the project rules in the brief. The CLAUDE.md of a subfolder can still arrive after the subagent reads a file in that folder ([anthropics/claude-code#100366](https://github.com/anthropics/claude-code/issues/100366)).
 
 ## Tests
 

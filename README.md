@@ -47,7 +47,7 @@ The answer is a word or a short sentence; a line with token counts goes to stder
 
 From then on the `lean-delegation` skill tells Claude which option to pick.
 
-**If another `c-lean` runs.** Claude Code puts the plugin's `bin/` at the end of `PATH`, and only for the session's Bash tool, so a `c-lean` earlier on `PATH` wins. Ask Claude to run `type -a c-lean`: the first line is the one that runs.
+**If another `c-lean` runs.** Claude Code (checked on 2.1.316) puts the plugin's `bin/` at the end of `PATH`, and only for the session's Bash tool, so a `c-lean` earlier on `PATH` wins. Ask Claude to run `type -a c-lean`: the first line is the one that runs.
 
 ## What's inside
 

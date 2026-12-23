@@ -646,7 +646,9 @@ class Case(unittest.TestCase):
     def test_timeout_kills_the_whole_process_tree(self):
         """The timeout starts once the grandchild runs: on a busy machine it
         came first, and there was no tree to kill. A killed process may take
-        a moment to go, so its end is waited for too."""
+        a moment to go, so its end is waited for too. Under nohup the call would
+        get a session of its own, and the kill of its process group would hide a
+        tree that was not walked: the test keeps the call in the job."""
         path, communicate = os.path.join(self.state, "hang.pids"), B._communicate
 
         def once_started(proc, timeout):
@@ -655,6 +657,7 @@ class Case(unittest.TestCase):
             return communicate(proc, timeout)
         try:
             with mock.patch.dict(os.environ, child_env("hang", self.state, self.env)), \
+                    mock.patch.object(B, "stop_signal_ignored", return_value=False), \
                     mock.patch.object(B, "_communicate", once_started):
                 r = B._call_claude("p", "S", "haiku", "low", None, 1)
             self.assertEqual(r.exit, 124, r.err)
@@ -3657,7 +3660,8 @@ if _dir:
                     pids += f.read().split()
         for pid in pids:
             if self.alive(pid):
-                os.kill(int(pid), signal.SIGKILL)
+                with contextlib.suppress(ProcessLookupError):  # gone since the check
+                    os.kill(int(pid), signal.SIGKILL)
 
     def broken_stderr(self):
         """The write end of a pipe whose reader has exited: every write meets EPIPE."""

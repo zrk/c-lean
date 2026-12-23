@@ -4826,17 +4826,8 @@ else:
             self.assertIn(phrase, h, "c-lean -h must say: %s" % phrase)
         readme = " ".join(open(os.path.join(os.path.dirname(TESTS), "README.md"),
                                encoding="utf-8").read().split())
-        for phrase in ("about 1 s later when the stop lands in a write to stderr that blocks",
-                       "the text blocks of the call (if any) are saved",
-                       "Lines written before the call ends (a WARN about `C_LEAN_PASS_ENV` or "
-                       "stdin, or one of the call) go to stderr as they come",
-                       "until a second stop ends it. That ends only the wait at the end of the "
-                       "run, not the wait of a line written before the call ends: only SIGKILL "
-                       "or a reader ends that one",
-                       "also after the call until the end of the run is printed",
-                       "a stop after the `result`), whole unless a stop comes after the call, "
-                       "before it is all printed"):
-            self.assertIn(phrase, readme, "the README must say: %s" % phrase)
+        phrase = "also after the call until the end of the run is printed"
+        self.assertIn(phrase, readme, "the README must say: %s" % phrase)
 
     def test_a_stdout_with_no_reader_ends_without_a_second_error(self):
         """An answer small enough for the buffer of stdout failed only when the

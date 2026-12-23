@@ -119,11 +119,12 @@ Everything is under `~/.local/state/c-lean`, or `$XDG_STATE_HOME/c-lean` when th
 - `usage.jsonl` gets one line of counters per call (`C_LEAN_USAGE_LOG` overrides the path). It holds a sha256 hash of the prompt, not the prompt. That is not anonymization: anyone who holds a candidate prompt can confirm it against the hash.
 - `partial/` gets one file for each call whose text could not be printed as an answer (`C_LEAN_PARTIAL_DIR` overrides the directory). It exists only after the first such call. It holds model text, so treat it like the answers themselves.
 
-To delete saved texts older than 30 days, and to keep the last 1000 lines of the log (when no `c-lean` call is running):
+To delete saved texts older than 30 days, and to keep the last 1000 lines of the log (when no `c-lean` call is running; with `C_LEAN_PARTIAL_DIR` or `C_LEAN_USAGE_LOG` set, those paths are meant, so put them in):
 
 ```bash
-find ~/.local/state/c-lean/partial -type f -mtime +30 -delete
-(umask 077; cd ~/.local/state/c-lean && tail -n 1000 usage.jsonl > usage.new && mv usage.new usage.jsonl)
+dir="${XDG_STATE_HOME:-$HOME/.local/state}/c-lean"
+if [ -d "$dir/partial" ]; then find "$dir/partial" -type f -mtime +30 -delete; fi
+(umask 077; cd "$dir" && tail -n 1000 usage.jsonl > usage.new && mv usage.new usage.jsonl)
 ```
 
 ## sub-scout, sub-coder and sub-runner

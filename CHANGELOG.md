@@ -2,6 +2,11 @@
 
 The version is the one in `.claude-plugin/plugin.json`; `c-lean --version` prints it. Dates are those of the commits.
 
+## Unreleased
+
+- The README says when the document of `--json` is not whole, and that a function which already broke a code limit only must not get worse.
+- The cleanup commands in the README work with `XDG_STATE_HOME` set, and before the first text is saved to `partial/`.
+
 ## 0.2.0 (2026-12-23)
 
 - New: `c-lean --version` prints the version of the plugin.

@@ -104,7 +104,8 @@ Flags
 
 Guarantees
   * subscription only — the child gets an ALLOW-listed environment (PATH, HOME,
-    USER, LOGNAME, SHELL, LANG, LC_*, TZ, TMPDIR, TERM, @ENV@*).
+    USER, LOGNAME, SHELL, LANG, LC_*, TZ, TMPDIR, TERM, @ENV@* and a few
+    more: ALLOW_ENV in c_lean_core.py).
     Every ANTHROPIC_* and CLAUDE_* name is dropped (bar the four opt-outs
     below), so an API key, an OAuth token, ANTHROPIC_CUSTOM_HEADERS,
     CLAUDE_CONFIG_DIR, CLAUDE_ENV_FILE or CLAUDE_CODE_MAX_OUTPUT_TOKENS cannot

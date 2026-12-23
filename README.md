@@ -90,7 +90,7 @@ c-lean --check
 
 - **Model.** There is no default model. Choose model and effort for each task.
 - **Prompt.** The words come first, then each `-f FILE` in the order given. `-f -` reads stdin at that place: `cat data | c-lean -m haiku "Summarize:" -f -`. Stdin is read without `-f -` only when it is the only input; otherwise a WARN says that it was not read, and `</dev/null` silences it (in a `while read` loop, give it to `c-lean`). Everything is read as UTF-8.
-- **Output.** stdout carries only the answer, without the blank lines before it and the whitespace after it. stderr carries a trailer with token counts and the exit code; `NOT COUNTED` there means the counts are a lower bound. With `--json`, stdout carries the CLI's `result` document instead, whatever the outcome, if the call received one.
+- **Output.** stdout carries only the answer, without the blank lines before it and the whitespace after it. stderr carries a trailer with token counts and the exit code; `NOT COUNTED` there means the counts are a lower bound. With `--json`, stdout carries the CLI's `result` document instead, whatever the outcome, if the call received one; the document is whole unless a stop signal (exit 128+N) or a failed write (exit 120) cuts the print.
 - **Long answers.** When the model's answer is cut and continued, the pieces are joined.
 - **Timeout.** 1200 s, 3600 s at `-e xhigh` and 6000 s at `-e max`; `--timeout SEC` overrides it. A CLI that has printed its result and does not exit within 5 seconds is stopped, and the answer is kept.
 - **Stop.** Ctrl-C, SIGTERM and SIGHUP stop the call with its process tree and exit 130, 143 or 129. A stop signal that was ignored at the start, as SIGHUP is under `nohup`, stays ignored.

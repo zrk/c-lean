@@ -2,15 +2,15 @@
 
 The version is the one in `.claude-plugin/plugin.json`; `c-lean --version` prints it. Dates are those of the commits.
 
-## Unreleased
+## 0.2.0 (2026-12-23)
 
-- `c-lean` prints the answer when the path of the usage log cannot be told (an unknown `~user`, a relative path in a directory that is gone). It ended in a traceback.
-- The indent of the first line of an answer is kept. Blank lines before the answer and whitespace after it are still cut off.
-- `c-lean --version` prints the version of the plugin.
+- New: `c-lean --version` prints the version of the plugin.
+- New: `sub-coder` and `sub-runner` drop their code limits when the brief says `no code limits`. The README names the limits and the packages that `uvx` downloads to measure them.
+- Fixed: `c-lean` prints the answer when the path of the usage log cannot be told (an unknown `~user`, a relative path in a directory that is gone). It ended in a traceback.
+- Fixed: the indent of the first line of an answer is kept. Blank lines before the answer and whitespace after it are still cut off.
+- The README is shorter and has a first run, examples that can be pasted, and what the plugin writes on the disk. The details of stdin, signals and process trees are in `c-lean -h`.
 - `-h` says that a second stop does not free a line that stderr will not take, and that stdout gets plain text (with `--json`, the document) when `--schema` was not filled in.
-- `sub-coder` and `sub-runner` drop their code limits when the brief says `no code limits`. The README names the limits and the packages that `uvx` downloads to measure them.
 - The README says that the CLAUDE.md of a subfolder can still reach a subagent after it reads a file there.
-- `tests/redphase.py` leaves out the cases that can only fail on Linux when it runs elsewhere, and says why for each.
 
 ## 0.1.5 (2026-12-10)
 
@@ -54,4 +54,3 @@ The first version. The number did not change while the fixes below went in, so a
   - Words of the prompt may stand between options, and data on stdin that is not read costs a warning.
   - The whole answer is written to a slow or unbuffered stdout, and a stop after the call ends the run even when nobody reads.
   - `-h` works under `python -OO`.
-- 2026-11-02: the project settings keep Claude Code attribution out of commits and pull requests.

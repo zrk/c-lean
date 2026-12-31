@@ -4,7 +4,7 @@ on ITS assert (the rule: never trust a test you have not seen fail).
 
 usage: redphase.py [REPORT.json] [--only SUBSTRING]
 
-Only bin/, agents/, tests/ and README.md are copied into a fresh temp directory per case.
+Only bin/, agents/, tests/ and docs/ are copied into a fresh temp directory per case.
 The copy is broken and tested through C_LEAN_BIN_DIR and C_LEAN_AGENTS_DIR;
 repository files stay intact.
 Each copy, including the unmutated one, uses a TMPDIR inside its own tree,
@@ -13,8 +13,8 @@ The temp tree is removed at the end.
 
 A case is (label, file, old, new, test, expected substring). `old`/`new` may
 also be a tuple of (old, new) pairs when the pre-fix shape touched several
-lines at once; every pair is applied to the same copy. A file under tests/ or
-agents/ is named by its path, README.md by its name, any other by its name in bin/. A test of class
+lines at once; every pair is applied to the same copy. A file under tests/,
+agents/ or docs/ is named by its path, any other by its name in bin/. A test of class
 Case is named by its method, a test of another class as Class.method.
 
 A case that cannot go red outside Linux is listed in LINUX_ONLY with the reason
@@ -315,17 +315,17 @@ M = [('log line is written',
   '                  if n.strip())',
   'test_pass_env_entry_that_is_not_a_name_is_not_passed',
   'an entry that is not a name reached the child'),
- ('the README names the opt-outs',
-  'README.md',
+ ('docs/command.md names the opt-outs',
+  'docs/command.md',
   'pass when you export them in the shell; c-lean never sets them.',
   'pass when you set them; c-lean never sets them.',
-  'test_help_and_readme_say_which_opt_outs_pass',
-  'README'),
+  'test_help_and_docs_say_which_opt_outs_pass',
+  'docs/command.md'),
  ('the docs name the opt-outs',
   'c-lean',
   'DISABLE_TELEMETRY, DO_NOT_TRACK\n    and DISABLE_ERROR_REPORTING pass when you export them in the shell',
   'DISABLE_TELEMETRY\n    and DISABLE_ERROR_REPORTING pass when you export them in the shell',
-  'test_help_and_readme_say_which_opt_outs_pass',
+  'test_help_and_docs_say_which_opt_outs_pass',
   'help must name the opt-out DO_NOT_TRACK'),
  ('the trailer names the binary that ran',
   'c_lean_core.py',
@@ -2709,12 +2709,12 @@ M += [('a WARN on a stderr that cannot be written never raises',
   '    unless a stop comes after the call, while it is printed (see The\n',
   'test_help_says_a_stop_while_printing_still_gives_128_plus_n',
   'c-lean -h must say: a stop after the `result`), whole unless'),
- ('the README says a stop after the call still gives 128+N',
-  'README.md',
+ ('docs/command.md says a stop after the call still gives 128+N',
+  'docs/command.md',
   'also after the call until the end of the run is printed',
   'also after the call',
   'test_help_says_a_stop_while_printing_still_gives_128_plus_n',
-  'the README must say: also after the call until'),
+  'docs/command.md must say: also after the call until'),
  ('-h says a stop before or during the call waits for stderr',
   'c-lean',
   '    holds the end of the run after a stop before or during the call, until\n',
@@ -3194,13 +3194,13 @@ M += [
   'agents/sub-runner.md',
   'If the brief says `no code limits`, skip this rule',
   'Keep this rule',
-  'AgentFiles.test_a_brief_can_turn_the_code_limits_off_with_the_words_of_the_readme',
+  'AgentFiles.test_a_brief_can_turn_the_code_limits_off_with_the_words_of_the_docs',
   'sub-runner.md must name the words'),
  ('agents: a brief without code limits forbids the checks it names',
   'agents/sub-coder.md',
   'still runs, with `uvx` too.',
   'still runs, unless it uses `uvx`.',
-  'AgentFiles.test_a_brief_can_turn_the_code_limits_off_with_the_words_of_the_readme',
+  'AgentFiles.test_a_brief_can_turn_the_code_limits_off_with_the_words_of_the_docs',
   'sub-coder.md must turn off the limits and the measuring'),
  ('agents: a directory without agent files fails',
   'tests/test_c_lean.py',
@@ -3262,18 +3262,16 @@ def chosen(only):
 
 def source_of(fname):
     """The repository file a case names."""
-    if fname.startswith("tests/"):
+    if fname.startswith(("tests/", "docs/")):
         return os.path.join(SRC, fname)
     if fname.startswith("agents/"):
         return os.path.join(AGENTS, fname[len("agents/"):])
-    if fname == "README.md":
-        return os.path.join(SRC, fname)
     return os.path.join(BIN, fname)
 
 
 def copy_of(tree, fname):
     """The same file in the copy `tree`."""
-    if fname.startswith(("tests/", "agents/")) or fname == "README.md":
+    if fname.startswith(("tests/", "agents/", "docs/")):
         return os.path.join(tree, fname)
     return os.path.join(tree, "bin", fname)
 
@@ -3295,8 +3293,7 @@ def make_copy(root, name):
     shutil.copytree(BIN, os.path.join(dst, "bin"), ignore=ignore)
     shutil.copytree(AGENTS, os.path.join(dst, "agents"), ignore=ignore)
     shutil.copytree(os.path.join(SRC, "tests"), os.path.join(dst, "tests"), ignore=ignore)
-    # the README is read by the test that locks what it says about the environment
-    shutil.copy(os.path.join(SRC, "README.md"), os.path.join(dst, "README.md"))
+    shutil.copytree(os.path.join(SRC, "docs"), os.path.join(dst, "docs"), ignore=ignore)
     return dst
 
 

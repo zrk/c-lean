@@ -835,11 +835,11 @@ class Case(unittest.TestCase):
             warns = [l for l in p.stderr.splitlines() if "entry #%d is not a variable name" % pos in l]
             self.assertEqual(len(warns), 1, "one WARN for entry #%d expected: %s" % (pos, p.stderr))
 
-    def test_help_and_readme_say_which_opt_outs_pass(self):
+    def test_help_and_docs_say_which_opt_outs_pass(self):
         p = run([CLI, "-h"], state=self.state, extra_env=self.env)
         text = " ".join(p.stdout.split())
-        readme = " ".join(open(os.path.join(os.path.dirname(TESTS), "README.md")).read().split())
-        for where, t in (("help", text), ("README", readme)):
+        docs = " ".join(open(os.path.join(os.path.dirname(TESTS), "docs", "command.md")).read().split())
+        for where, t in (("help", text), ("docs/command.md", docs)):
             for n in self.OPT_OUTS:
                 self.assertIn(n, t, "%s must name the opt-out %s" % (where, n))
             self.assertIn("settings.json", t, where)
@@ -4824,10 +4824,10 @@ else:
                        "a stop after the `result`), whole unless a stop comes after the call, "
                        "before it is all printed"):
             self.assertIn(phrase, h, "c-lean -h must say: %s" % phrase)
-        readme = " ".join(open(os.path.join(os.path.dirname(TESTS), "README.md"),
-                               encoding="utf-8").read().split())
+        docs = " ".join(open(os.path.join(os.path.dirname(TESTS), "docs", "command.md"),
+                             encoding="utf-8").read().split())
         phrase = "also after the call until the end of the run is printed"
-        self.assertIn(phrase, readme, "the README must say: %s" % phrase)
+        self.assertIn(phrase, docs, "docs/command.md must say: %s" % phrase)
 
     def test_a_stdout_with_no_reader_ends_without_a_second_error(self):
         """An answer small enough for the buffer of stdout failed only when the
@@ -6024,8 +6024,8 @@ class AgentFiles(unittest.TestCase):
                          "a model that does not exist, so a call without model fails; and no "
                          "effort, which the file cannot enforce" % AGENT_MODEL)
 
-    def test_a_brief_can_turn_the_code_limits_off_with_the_words_of_the_readme(self):
-        files = [os.path.join(os.path.dirname(TESTS), "README.md")]
+    def test_a_brief_can_turn_the_code_limits_off_with_the_words_of_the_docs(self):
+        files = [os.path.join(os.path.dirname(TESTS), "docs", "subagents.md")]
         files += [os.path.join(AGENTS, name) for name in ("sub-coder.md", "sub-runner.md")]
         for path in files:
             with open(path, encoding="utf-8") as f:

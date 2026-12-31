@@ -2,10 +2,11 @@
 
 The version is the one in `.claude-plugin/plugin.json`; `c-lean --version` prints it. Dates are those of the commits.
 
-## Unreleased
+## 0.2.1 (2026-12-31)
 
-- The README says when the document of `--json` is not whole, and that a function which already broke a code limit only must not get worse.
-- The cleanup commands in the README work with `XDG_STATE_HOME` set, and before the first text is saved to `partial/`.
+- The README fits on one screen. The details moved to `docs/`: the `c-lean` command, the subagents, the measurements and the worker recipe. How to run the tests is in `CONTRIBUTING.md`.
+- The docs say when the document of `--json` is not whole, and that a function which already broke a code limit only must not get worse.
+- The cleanup commands in the docs work with `XDG_STATE_HOME` set, and before the first text is saved to `partial/`.
 
 ## 0.2.0 (2026-12-23)
 

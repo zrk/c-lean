@@ -6,21 +6,38 @@ One model call through `claude -p` with no harness.
 
 ## In your own terminal
 
-Claude runs the command by name. To use it in your own terminal, put a link to a clone on your PATH (it then wins over the plugin's copy):
+The plugin makes `c-lean` known inside Claude Code only: to the commands Claude runs, and to those you type after `!`. Your own terminal does not find it until you link the plugin's copy:
 
 ```bash
-[ -d c-lean ] || git clone https://github.com/zrk/c-lean
-mkdir -p ~/.local/bin && ln -s "$PWD/c-lean/bin/c-lean" ~/.local/bin/c-lean
+mkdir -p ~/.local/bin
+ln -s ~/.claude/plugins/marketplaces/c-lean/bin/c-lean ~/.local/bin/c-lean
 export PATH="$HOME/.local/bin:$PATH"
+c-lean -h
 ```
+
+The `export` line holds for this terminal only. If a new one says `command not found`, add the line to your shell's start-up file, such as `~/.zshrc` or `~/.bashrc`. An update of the plugin updates this copy too.
+
+In a session, `! c-lean -h` works without the link, but the help is about 400 lines long and all of it enters the session's context.
+
+Without the plugin, clone this repository and link `bin/c-lean` of the clone in the same way; `git pull` updates it.
 
 ## If another `c-lean` runs
 
-Claude Code (checked on 2.1.316) puts the plugin's `bin/` at the end of `PATH`, and only for the session's Bash tool, so a `c-lean` earlier on `PATH` wins. Ask Claude to run `type -a c-lean`: the first line is the one that runs.
+Claude Code puts the plugin's `bin/` at the end of `PATH` (checked on 2.1.358), so a `c-lean` earlier on `PATH`, such as the link above, wins. Ask Claude to run `type -a c-lean`: the first line is the one that runs.
+
+## In `claude -p`
+
+Nobody is there to approve a command, so Claude Code denies `c-lean`, and Claude may then answer by itself without saying so. Allow the command:
+
+```bash
+claude -p 'Run `c-lean -m haiku "Classify this commit message as feat, fix or chore: Add a --version flag"`' --allowedTools "Bash(c-lean *)"
+```
+
+This rule also covers a pipe into `c-lean`, `-f brief.md` and `-f - < brief.md`. It does not cover a loop over a variable, `"$(cat brief.md)"` or a redirect into a file. A script sees a denied call in the `permission_denials` list of `--output-format json`; `is_error` stays `false`.
 
 ## Examples
 
-Try these in an empty folder, because they write `brief.md` and `rubric.md`:
+Try these in your own terminal, once `c-lean` [is linked there](#in-your-own-terminal), and in an empty folder, because they write `brief.md` and `rubric.md`:
 
 ```bash
 c-lean -m haiku "Classify this commit message as feat, fix or chore: Add a --version flag"
@@ -80,6 +97,15 @@ dir="${XDG_STATE_HOME:-$HOME/.local/state}/c-lean"
 if [ -d "$dir/partial" ]; then find "$dir/partial" -type f -mtime +30 -delete; fi
 (umask 077; cd "$dir" && tail -n 1000 usage.jsonl > usage.new && mv usage.new usage.jsonl)
 ```
+
+To delete all of it, and the link from [your own terminal](#in-your-own-terminal) (if you set `C_LEAN_PARTIAL_DIR` or `C_LEAN_USAGE_LOG`, delete those paths too):
+
+```bash
+rm -rf "${XDG_STATE_HOME:-$HOME/.local/state}/c-lean"
+[ -L ~/.local/bin/c-lean ] && rm ~/.local/bin/c-lean
+```
+
+After you remove the plugin, Claude Code keeps its downloaded copy in `~/.claude/plugins/cache/c-lean`. You can delete that folder.
 
 ## Known limits
 

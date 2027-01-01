@@ -2,6 +2,14 @@
 
 The version is the one in `.claude-plugin/plugin.json`; `c-lean --version` prints it. Dates are those of the commits.
 
+## 0.2.2 (2027-01-01)
+
+- Fixed: `sub-runner` lost the result of a check longer than about 4.5 minutes when Claude waited for the subagent in the foreground, in a workflow and in `claude -p`. It ended its turn to be woken later, and nobody wakes it there. It now stays in its turn there until the check ends.
+- The README says how to update and remove the plugin, and that `claude -p` must allow the `c-lean` command, which is denied there otherwise.
+- The docs say that `c-lean` is found inside a session only, and how to link the plugin's copy for your own terminal. No clone is needed.
+- The docs say what the subagents need in `claude -p`: permissions, and two variables for a check that may take longer than 10 minutes.
+- The skill tells Claude to say so when a `c-lean` call is denied or fails, and not to answer in its place.
+
 ## 0.2.1 (2026-12-31)
 
 - The README fits on one screen. The details moved to `docs/`: the `c-lean` command, the subagents, the measurements and the worker recipe. How to run the tests is in `CONTRIBUTING.md`.

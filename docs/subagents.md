@@ -16,7 +16,7 @@ The subagents work with whatever provider your session uses. They need Claude Co
 
 ## In `claude -p`
 
-Nobody is there to approve an edit or a command, so allow what the subagent needs. This lets it edit files, run `npm test` and measure the code limits:
+Nobody is there to approve an edit or a command, so allow what the subagent needs, and write the check in the prompt as the exact command you allow. These flags let it edit files, run `npm test` and measure the code limits:
 
 ```bash
 claude -p 'Use c-lean:sub-runner with model haiku and effort low to run npm test and report what fails.' --permission-mode acceptEdits --allowedTools "Bash(npm test *)" "Bash(uvx *)"

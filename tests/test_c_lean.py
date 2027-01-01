@@ -6039,6 +6039,17 @@ class AgentFiles(unittest.TestCase):
                               "%s must turn off the limits and the measuring, not the "
                               "checks of the brief" % os.path.basename(path))
 
+    def test_a_denied_check_is_run_once_more_with_nothing_added(self):
+        for name in ("sub-coder.md", "sub-runner.md"):
+            with open(os.path.join(AGENTS, name), encoding="utf-8") as f:
+                text = " ".join(f.read().split())
+            self.assertIn("Run the checks the brief names. If Claude Code denies a check for lack "
+                          "of a permission, run it once more before you report, exactly as the "
+                          "brief names it, with nothing added but a `cd` it needs: a log file, an "
+                          "`echo` or a second command in the same call can need a permission of "
+                          "its own. If it runs that way, keep to it.", text,
+                          "%s must run a denied check once more with nothing added" % name)
+
     def test_sub_runner_ends_its_turn_only_when_it_will_be_woken(self):
         with open(os.path.join(AGENTS, "sub-runner.md"), encoding="utf-8") as f:
             text = " ".join(f.read().split())

@@ -6039,6 +6039,22 @@ class AgentFiles(unittest.TestCase):
                               "%s must turn off the limits and the measuring, not the "
                               "checks of the brief" % os.path.basename(path))
 
+    def test_sub_runner_ends_its_turn_only_when_it_will_be_woken(self):
+        with open(os.path.join(AGENTS, "sub-runner.md"), encoding="utf-8") as f:
+            text = " ".join(f.read().split())
+        self.assertIn("check whether the same result also sets an end to the command. It does if "
+                      "it has the words `final response` (the command is terminated when you give "
+                      "yours) or `will be stopped` (after some minutes). - If it sets an end, or "
+                      "does not say that you will be notified, ending your turn can lose the run. "
+                      "Stay in your turn: run `for i in 1 2 3 4; do sleep 25; done` in the "
+                      "foreground, as often as needed, until you are told that the command ended "
+                      "or was stopped; then read its output. Never report `waiting`.", text,
+                      "sub-runner.md must wait inside its turn when nobody will wake it")
+        self.assertIn("- If it sets none and says that you will be notified, end your turn at "
+                      "once: no other tool call, and no text but the word `waiting`. When the "
+                      "command ends, you are notified with its result; then go on.", text,
+                      "sub-runner.md must end its turn only when it will be woken")
+
     def test_a_directory_without_agent_files_is_a_problem(self):
         with tempfile.TemporaryDirectory(prefix="c-lean-agents-") as d:
             missing = os.path.join(d, "missing")
